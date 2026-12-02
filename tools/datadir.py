@@ -375,3 +375,51 @@ def resolve_data_dir(skill, *, source_root):
         raise _unproven_error(skill, unproven)
     return None
 
+
+
+def resolve_config_root(skill, *, source_root, explicit=None):
+    """The companion root that holds `skill`'s configuration, as (Path, source), or None.
+
+    One order for every config command and loader, added beside the two resolvers above, which keep
+    their own order unchanged:
+      1. `explicit` (a --config-dir the caller was given)   taken on trust     source "explicit"
+      2. $<SKILL>_CONFIG                                    taken on trust     source "env"
+      3. $<SKILL>_DATA_DIR alone, only when its last segment is `data`: its parent, which must prove
+         itself as the companion (origin or .companion marker)                source "data-env"
+      4. the sibling <skill>-config, proven the same way                       source "sibling"
+      5. None: uninitialized
+    A named directory that does not exist raises DataDirResolutionError; an unproven candidate raises
+    CompanionUnproven. Every answer is realpath'd and must lie outside the consumer's own repository.
+    """
+    def done(path, source):
+        real = Path(os.path.realpath(str(path)))
+        assert_outside_own_repo(real, skill, source_root=source_root)
+        return real, source
+
+    if explicit:
+        p = Path(os.path.expanduser(str(explicit)))
+        if not p.is_dir():
+            raise DataDirResolutionError("--config-dir names a missing directory: %s" % p)
+        return done(p, "explicit")
+    c = os.environ.get(_config_env_var(skill))
+    if c:
+        p = Path(os.path.expanduser(c))
+        if not p.is_dir():
+            raise DataDirResolutionError("%s names a missing directory: %s" % (_config_env_var(skill), p))
+        return done(p, "env")
+    d = os.environ.get(_env_var(skill))
+    if d:
+        p = Path(os.path.realpath(os.path.expanduser(d)))
+        if p.name != "data":
+            raise DataDirResolutionError(
+                "%s does not end in data/, so it cannot name the configuration root; set %s to the "
+                "companion instead" % (_env_var(skill), _config_env_var(skill)))
+        if not p.parent.is_dir() or not _proves_companion(p.parent, skill):
+            raise _unproven_error(skill, [p.parent])
+        return done(p.parent, "data-env")
+    root = _convention_root(skill, source_root=source_root)
+    if root.is_dir():
+        if not _proves_companion(root, skill):
+            raise _unproven_error(skill, [root])
+        return done(root, "sibling")
+    return None

@@ -6,6 +6,10 @@ All notable changes to this project are documented here (Keep a Changelog style)
 
 ### Added
 
+- `resolve_config_root(skill, source_root=..., explicit=None)` (and the same method on
+  `companion_resolver`) returns the configuration root with its source: an explicit directory,
+  `$<SKILL>_CONFIG`, `$<SKILL>_DATA_DIR` only when it ends in `data` and its parent is a proven
+  companion, then the proven sibling. The two existing resolvers are unchanged.
 - `docs/DATA_BOUNDARY.md` states the rules an author of a public repository follows: the data
   boundary, synthetic identifiers, history rewrites and what no check can close.
 

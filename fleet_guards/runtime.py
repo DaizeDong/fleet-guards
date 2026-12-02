@@ -30,6 +30,10 @@ class CompanionResolver:
     def resolve_companion_root(self, skill):
         return _canonical("datadir").resolve_companion_root(skill, source_root=self.source_root)
 
+    def resolve_config_root(self, skill, explicit=None):
+        return _canonical("datadir").resolve_config_root(
+            skill, source_root=self.source_root, explicit=explicit)
+
     def assert_outside_own_repo(self, path, skill):
         return _canonical("datadir").assert_outside_own_repo(
             path, skill, source_root=self.source_root)

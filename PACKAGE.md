@@ -20,7 +20,13 @@ from fleet_guards.runtime import companion_resolver
 resolver = companion_resolver(source_root=absolute_consumer_root)
 companion = resolver.resolve_companion_root("example-tool")
 data = resolver.resolve_data_dir("example-tool")
+config = resolver.resolve_config_root("example-tool", explicit=None)  # (path, source) or None
 ```
+
+`resolve_config_root` is the one order for configuration: an explicit `--config-dir`, then
+`$<SKILL>_CONFIG` (both taken on trust), then `$<SKILL>_DATA_DIR` only when it ends in `data` and
+its parent proves itself as the companion, then the proven sibling `<skill>-config`. It returns the
+root with its source (`explicit`, `env`, `data-env`, `sibling`) or None.
 
 The bound root controls sibling discovery and own-source exclusion. It must be absolute, and each
 resolver retains its own immutable binding. Every resolver entry point requires `source_root`;
