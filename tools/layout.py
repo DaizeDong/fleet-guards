@@ -500,8 +500,11 @@ class Layout:
     def gitignore_lines(self):
         """Lines appended after a transient ignore set: companion trees are opaque data, so their
         contents are re-included (a log kept as evidence is data); then secrets with track local."""
-        out = ["!/%s/**" % PARAM.sub("*", n.template) for n in self.nodes.values()
-               if n.place == "companion" and n.shape == "tree" and n.section != "secrets"]
+        # The directory itself first: Git never re-includes a file whose parent directory a
+        # transient rule such as scratch/ excluded.
+        out = [line for n in self.nodes.values()
+               if n.place == "companion" and n.shape == "tree" and n.section != "secrets"
+               for line in ("!/%s/" % PARAM.sub("*", n.template), "!/%s/**" % PARAM.sub("*", n.template))]
         for n in self.nodes.values():
             if n.section == "secrets" and n.track == "local" and n.template:
                 out.append("/" + PARAM.sub("*", n.dir) + "/" if n.exclusive else "/" + PARAM.sub("*", n.template))
