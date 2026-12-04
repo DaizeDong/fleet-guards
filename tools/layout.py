@@ -496,8 +496,10 @@ class Layout:
                 yield from visit(members, 1)
 
     def gitignore_lines(self):
-        """Companion paths that must stay out of history: secrets with track local."""
-        out = []
+        """Lines appended after a transient ignore set: companion trees are opaque data, so their
+        contents are re-included (a log kept as evidence is data); then secrets with track local."""
+        out = ["!/%s/**" % n.template for n in self.nodes.values()
+               if n.place == "companion" and n.shape == "tree" and n.section != "secrets"]
         for n in self.nodes.values():
             if n.section == "secrets" and n.track == "local" and n.template:
                 out.append("/" + PARAM.sub("*", n.template) + ("/" if n.exclusive else ""))
