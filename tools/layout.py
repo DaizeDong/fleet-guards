@@ -354,7 +354,7 @@ class Layout:
         params = dict(params)
         if MACHINE in node.names():
             if write:
-                mine = self.environ.get(MACHINE_ENV)
+                mine = (self.environ.get(MACHINE_ENV) or "").strip().lower()
                 if not mine:
                     raise LayoutError("%s: %s is unset; a lane write needs this machine's id" % (node.address, MACHINE_ENV))
                 if params.get(MACHINE, mine) != mine:

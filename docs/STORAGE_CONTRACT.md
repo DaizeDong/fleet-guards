@@ -98,7 +98,7 @@ collection (`path`, `entry`, `params`; one file per entry), an each-group (`path
 Parameter patterns are canonical: one-case classes only (no `.`, `\w`, `\S`, negated classes or
 ignore-case), never matching a separator or a dot segment; adjacent parameters need a literal
 separator. `{machine}` is built in and makes the path a lane: `write_path` binds it to
-`CLAUDE_MACHINE_ID` and fails when that is unset; readers accept any machine and `legacy`.
+`CLAUDE_MACHINE_ID` lowercased and fails when that is unset; readers accept any machine and `legacy`.
 
 `load()` refuses a layout in which a collection, each-group or tree shares its directory with
 another node, two files can name the same file after NFC and case folding, or a node claims a
