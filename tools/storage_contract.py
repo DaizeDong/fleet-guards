@@ -42,6 +42,8 @@ def relative_path(value, *, pattern=False):
 
 
 def validate_contract(repo):
+    if (Path(repo) / "layout.json").exists():
+        raise ValueError("repository has layout.json; version 1 contracts are not read beside it (use tools/layout.py)")
     path = no_links(Path(repo) / CONTRACT)
     if not path.is_file() or path.lstat().st_nlink != 1:
         raise ValueError("source contract must be an ordinary unlinked file")

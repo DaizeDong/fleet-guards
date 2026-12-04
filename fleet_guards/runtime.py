@@ -1,4 +1,4 @@
-"""Consumer access to the canonical companion resolver and storage contract.
+"""Consumer access to the canonical companion resolver, storage contract and companion layout.
 
 The modules come from fleet_guards._tools, which is the checkout's tools/ directory: an editable
 install (pip install -e "$(git config --get fleet.guards)") maps it to the checkout, and a built
@@ -47,3 +47,17 @@ def companion_resolver(*, source_root):
 def storage_contract():
     """The canonical storage_contract module (schema validation and path ownership)."""
     return _canonical("storage_contract")
+
+
+def layout(*, source_root, companion=None):
+    """The compiled layout.json of a consumer repository, bound to its companion (layout v2).
+
+    Code asks for an address and the tree decides where it lives: path, read_path, write_path,
+    entries and owner. See docs/STORAGE_CONTRACT.md, "Version 2".
+    """
+    return _canonical("layout").load(Path(source_root), companion=companion)
+
+
+def layout_module():
+    """The canonical layout module (compile, LayoutError, BranchError, id8)."""
+    return _canonical("layout")

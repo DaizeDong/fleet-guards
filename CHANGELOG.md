@@ -6,6 +6,11 @@ All notable changes to this project are documented here (Keep a Changelog style)
 
 ### Added
 
+- **Companion layout v2 (0.4.0).** `tools/layout.py` compiles a repository's `layout.json` tree and
+  resolves companion paths by address: `fleet_guards.runtime.layout(source_root=...)` with `path`,
+  `read_path`, `write_path`, `entries` and `owner`, plus `python -m fleet_guards.layout_cli` for
+  launchers. `storage_contract.py` is unchanged except that it refuses a repository that also has
+  `layout.json`. Grammar: `docs/STORAGE_CONTRACT.md`, "Version 2".
 - `resolve_config_root(skill, source_root=..., explicit=None)` (and the same method on
   `companion_resolver`) returns the configuration root with its source: an explicit directory,
   `$<SKILL>_CONFIG`, `$<SKILL>_DATA_DIR` only when it ends in `data` and its parent is a proven

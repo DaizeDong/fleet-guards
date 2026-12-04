@@ -107,8 +107,9 @@ exec sh "$G/hooks/pre-commit" "$@"
 | `tools/data_boundary.py` | 检查路径分类、fixture 和真实产出边界。 |
 | `tools/publication_guard.py` | 根据已证明的仓库可见性选择提交和推送策略。 |
 | `tools/datadir.py` | 解析器。决定真实运行产出往哪写，而答案永远在仓库之外。 |
-| `tools/storage_contract.py` | 校验伴生仓的 `storage.contract.json` 和路径归属。 |
-| `fleet_guards/` | 安装的 Python 包；`fleet_guards.runtime` 暴露解析器和存储契约。 |
+| `tools/storage_contract.py` | 校验第 1 版 `storage.contract.json` 和路径归属，留给还没迁移的仓。 |
+| `tools/layout.py` | 编译第 2 版 `layout.json` 树，按地址解析伴生仓路径。 |
+| `fleet_guards/` | 安装的 Python 包；`fleet_guards.runtime` 暴露解析器、存储契约和 `layout()`；`python -m fleet_guards.layout_cli` 按地址打印路径。 |
 | `hooks/` | `pre-commit`（两个阶段）与 `pre-push`（重新执行前者），消费仓的转发脚本最终 exec 进来的本体。 |
 | `.githooks/` | 本仓自己的接入转发脚本。 |
 | `COMPANION.md` | 公开仓与私有伴生仓之间的契约。 |

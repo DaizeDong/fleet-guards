@@ -1,11 +1,11 @@
 # Shared Python API
 
-Version 0.3.0 packages the credential scanner, filesystem primitives and runtime access to the
+Version 0.4.0 packages the credential scanner, filesystem primitives and runtime access to the
 canonical tools used by Python consumers. Install it editable from the machine's checkout:
 
     pip install -e "$(git config --get fleet.guards)"
 
-`fleet_guards.runtime` loads `tools/datadir.py` and `tools/storage_contract.py`, packaged as
+`fleet_guards.runtime` loads `tools/datadir.py`, `tools/storage_contract.py` and `tools/layout.py`, packaged as
 `fleet_guards._tools`. The editable install maps that package to the checkout's `tools/`, so there
 is one implementation; a built wheel (the runtime generation) carries a copy of the same files. If they are missing, the import
 fails with `ModuleNotFoundError`. Importing the package does
@@ -34,6 +34,23 @@ nothing is inferred from where the kit is installed. Discovery identifies a loca
 establish artifact ownership. There is no runtime PRIVATE proof or write admission. Companions are
 not wired to fleet-guards and nothing checks their visibility; `data_boundary` keeps DATA out of
 public trees.
+
+## Companion layouts (version 2)
+
+```python
+from fleet_guards.runtime import layout
+
+lay = layout(source_root=absolute_consumer_root)      # compiles layout.json, finds the companion
+lay.path("cursor")                                    # pure computation
+lay.read_path("observations", machine="legacy", month="2026-11")   # Path or None
+lay.write_path("observations", month="2026-12")       # binds {machine}, creates the parent
+for path, params in lay.entries("observations"): ...
+lay.owner(absolute_path)                              # (address, params, rest) or None
+```
+
+Launchers that are not Python run `python -m fleet_guards.layout_cli path <repo> <address>
+[name=value ...] [--write] [--sub REL]`, which prints the path with no trailing newline. The
+grammar and its rules are in [docs/STORAGE_CONTRACT.md](docs/STORAGE_CONTRACT.md#version-2-layoutjson).
 
 ## Storage contracts
 

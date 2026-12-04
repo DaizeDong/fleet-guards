@@ -126,8 +126,9 @@ Direct `pii_guard.py --tree --history` and `data_boundary.py` commands always us
 | `tools/data_boundary.py` | Checks declared classes, fixtures and real-output boundaries. |
 | `tools/publication_guard.py` | Applies proven repository visibility to the commit and push policy. |
 | `tools/datadir.py` | The resolver. Decides where real-run output goes, which is always outside the repository. |
-| `tools/storage_contract.py` | Validates a companion's `storage.contract.json` and path ownership. |
-| `fleet_guards/` | The installed package; `fleet_guards.runtime` exposes the resolver and storage contract. |
+| `tools/storage_contract.py` | Validates a version 1 `storage.contract.json` and path ownership, for repositories that have not migrated. |
+| `tools/layout.py` | Compiles a version 2 `layout.json` tree and resolves companion paths by address. |
+| `fleet_guards/` | The installed package; `fleet_guards.runtime` exposes the resolver, the storage contract and `layout()`; `python -m fleet_guards.layout_cli` prints a path by address. |
 | `hooks/` | `pre-commit` (both phases) and `pre-push` (re-executes it), the bodies the consumer's shims forward into. |
 | `.githooks/` | This repository's own opt-in shims. |
 | `COMPANION.md` | The contract between a public repository and its private companion. |

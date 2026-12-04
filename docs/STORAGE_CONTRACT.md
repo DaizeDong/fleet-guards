@@ -65,3 +65,48 @@ The reusable validation/matching primitives retain Smith's existing names:
 `canonical_hash`. Validation propagates filesystem failures; a missing or
 unreadable contract is not an empty policy. Consumers load the module through
 `fleet_guards.runtime.storage_contract()`.
+
+## Version 2: layout.json
+
+A migrated repository replaces `storage.contract.json` with `layout.json`, one tree with a
+description on every leaf. `tools/layout.py` compiles it; a repository with both files is refused
+by both readers. Version 1 keeps every entry point above and gets no new features: frozen and
+unmigrated repositories stay on it.
+
+```json
+{"layout_version": 2, "skill": "<skill>",
+ "companion": {"config": {"nodes": {}}, "secrets": {"nodes": {}}, "data": {"nodes": {}},
+               "optional": ["automation", "notes"]},
+ "branches":  {"<branch>": {"description": "...", "nodes": {}}},
+ "local":     {"nodes": {}}}
+```
+
+Places: `config/`, `secrets/` and `data/` in the companion (a top-level data node with
+`"pinned": true` sits at the companion root instead), each branch's worktree
+`<companion>/.git/<branch>`, and `local`, `%LOCALAPPDATA%/skill-local/<skill>-<id8>/` where `<id8>`
+is the first 8 hex characters of the sha256 of the resolved companion root. Local files are
+losable; a sole copy of anything is a data node.
+
+A node's key is its address (`[a-z0-9-]`, unique in the layout). Shapes: a file (`path`), a
+collection (`path`, `entry`, `params`; one file per entry), an each-group (`path`, `each`,
+`params`, `nodes`; one directory per unit holding named parts that inherit its parameters), a tree
+(`path`, `"type": "tree"`, opaque contents) and a group (`nodes`, optional `path`). Other keys:
+`description`, `format`, `schema`, `writer` (`skill`, `owner` or `importer`; config is always
+`owner`), `rebuild`, `protect`, `pinned`, and on secrets `track` (`versioned` or `local`) and
+`recovery` (`credential-store`, `re-login`, `provision` or `never-regenerate`).
+
+Parameter patterns are canonical: one-case classes only (no `.`, `\w`, `\S`, negated classes or
+ignore-case), never matching a separator or a dot segment; adjacent parameters need a literal
+separator. `{machine}` is built in and makes the path a lane: `write_path` binds it to
+`CLAUDE_MACHINE_ID` and fails when that is unset; readers accept any machine and `legacy`.
+
+`load()` refuses a layout in which a collection, each-group or tree shares its directory with
+another node, two files can name the same file after NFC and case folding, or a node claims a
+skeleton path (`README.md`, `.gitignore`, `.gitattributes`, `.companion`, `.skill-config.json`,
+`automation/tasks.local.json` when selected) or `.git`. Errors name the address.
+
+Resolution: an explicit `companion=`, then `$<SKILL>_CONFIG`, then the proven sibling.
+`$<SKILL>_DATA_DIR` is refused with a rename instruction. `read_path` returns None when the file
+or the companion is absent; `write_path` refuses `owner` and `importer` nodes; a missing branch
+worktree raises `BranchError` and is never read as empty; a path that escapes its root through a
+link raises `LayoutError`. Appends, locks and transactions stay with the writers.
