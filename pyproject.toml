@@ -9,7 +9,7 @@ description = "Shared credential detection and safe filesystem primitives"
 readme = "PACKAGE.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["jsonschema>=4.17"]
 
 [tool.setuptools]
 packages = ["fleet_guards", "fleet_guards._tools"]
