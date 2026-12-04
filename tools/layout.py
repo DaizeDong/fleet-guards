@@ -281,7 +281,7 @@ class Layout:
                 if not sep or own[a.group(1)].fullmatch(sep[0]) or own[a.group(1)].search(sep[0]):
                     raise LayoutError("%s: {%s} and {%s} need a separator {%s} cannot match"
                                       % (address, a.group(1), b.group(1), a.group(1)))
-        node = Node(address, spec, place, section, template if shape != "group" else (here or None),
+        node = Node(address, spec, place, section, template if shape != "group" else ((path and here) or None),
                     own, shape, parent)
         node.dir = here if shape in ("collection", "each", "tree") else None
         self.nodes[address] = node
@@ -415,6 +415,8 @@ class Layout:
             raise LayoutError("%s is a group without a path" % address)
         rel = self._bind(node, params, write=True)
         if sub is not None:
+            if node.shape not in ("tree", "each") and not (node.shape == "group" and node.template):
+                raise LayoutError("%s: sub applies to a tree, a unit or a group directory" % address)
             rel = rel + "/" + _relative(str(sub).replace("\\", "/"), address)
         root = self.place_root(node.place)
         path = root / rel
@@ -498,11 +500,11 @@ class Layout:
     def gitignore_lines(self):
         """Lines appended after a transient ignore set: companion trees are opaque data, so their
         contents are re-included (a log kept as evidence is data); then secrets with track local."""
-        out = ["!/%s/**" % n.template for n in self.nodes.values()
+        out = ["!/%s/**" % PARAM.sub("*", n.template) for n in self.nodes.values()
                if n.place == "companion" and n.shape == "tree" and n.section != "secrets"]
         for n in self.nodes.values():
             if n.section == "secrets" and n.track == "local" and n.template:
-                out.append("/" + PARAM.sub("*", n.template) + ("/" if n.exclusive else ""))
+                out.append("/" + PARAM.sub("*", n.dir) + "/" if n.exclusive else "/" + PARAM.sub("*", n.template))
         return out
 
 

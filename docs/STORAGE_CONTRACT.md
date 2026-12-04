@@ -109,4 +109,5 @@ Resolution: an explicit `companion=`, then `$<SKILL>_CONFIG`, then the proven si
 `$<SKILL>_DATA_DIR` is refused with a rename instruction. `read_path` returns None when the file
 or the companion is absent; `write_path` refuses `owner` and `importer` nodes; a missing branch
 worktree raises `BranchError` and is never read as empty; a path that escapes its root through a
-link raises `LayoutError`. Appends, locks and transactions stay with the writers.
+link raises `LayoutError`. A group without its own `path` resolves to nothing, and `sub` applies
+only to a tree, a unit or a group with a `path`. Appends, locks and transactions stay with the writers.
