@@ -6,7 +6,7 @@
 
 Git hooks for detecting personally identifiable information (PII) and keeping private runtime data out of public repositories.
 
-Maintainers can share one local checkout across repositories and enable the hooks per repository. In a public repository, the pre-commit hook checks the author and committer identities and scans staged changes. The pre-push hook scans the working tree and Git history. Both hooks check for files the repository declares private.
+Maintainers can share one local checkout across repositories and enable the hooks per repository. For repositories with an origin, the pre-commit hook checks the author and committer against the owner. Public repositories also scan staged changes before commit and the working tree and history before push. Both hooks check for files the repository declares private.
 
 Python consumers use the [installed runtime package](PACKAGE.md) for companion discovery and storage contracts.
 
