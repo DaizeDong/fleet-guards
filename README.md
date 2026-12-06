@@ -4,7 +4,9 @@
 ![Infra](https://img.shields.io/badge/Infra-yes-teal) ![Layer](https://img.shields.io/badge/Layer-L1%20identity%20gates-red) ![Kind](https://img.shields.io/badge/Kind-guard-informational) ![Residence](https://img.shields.io/badge/Residence-on--demand-lightgrey) ![Autostart](https://img.shields.io/badge/Autostart-none-lightgrey) ![Visibility](https://img.shields.io/badge/Visibility-public-brightgreen)
 <!-- infra:badges:end -->
 
-Shared publication guards for Git repositories: nine detection rules, a data boundary, and hooks that block when required checks are unavailable. The kit runs from one local checkout per machine; consumers opt in with two small hook shims.
+Git hooks for detecting personally identifiable information (PII) and keeping private runtime data out of public repositories.
+
+Maintainers can share one local checkout across repositories and enable the hooks per repository. In a public repository, the pre-commit hook checks the author and committer identities and scans staged changes. The pre-push hook scans the working tree and Git history. Both hooks check for files the repository declares private.
 
 Python consumers use the [installed runtime package](PACKAGE.md) for companion discovery and storage contracts.
 
